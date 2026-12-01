@@ -15,10 +15,6 @@ func Read(path string) string {
 	return strings.TrimRight(string(b), "\n")
 }
 
-func Lines(s string) []string {
-	return strings.Split(s, "\n")
-}
-
 var integerPattern = regexp.MustCompile(`\d+`)
 
 func Ints(s string) []int {

@@ -1,3 +1,6 @@
+default:
+    @just --list
+
 setup day:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -15,3 +18,18 @@ test day:
 
 std:
     go test ./std
+
+all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    days=(day[0-9][0-9])
+    mkdir -p build
+    for d in "${days[@]}"; do go build -o "build/$d" "./$d"; done
+    TIMEFORMAT='%3Rs'
+    time {
+        for d in "${days[@]}"; do
+            echo "== $d"
+            (cd "$d" && time "../build/$d" input.txt)
+        done
+        echo "== total"
+    }

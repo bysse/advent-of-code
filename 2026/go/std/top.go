@@ -1,13 +1,12 @@
 package std
 
 import (
-	"cmp"
 	"slices"
 )
 
 func IntTopN(data [][2]int, N int) [][2]int {
 	byValue := func(a, b [2]int) int {
-		return -cmp.Compare(a[1], b[1])
+		return b[1] - a[1]
 	}
 
 	high := make([][2]int, 0)
@@ -15,6 +14,7 @@ func IntTopN(data [][2]int, N int) [][2]int {
 	for _, row := range data {
 		if len(high) < N {
 			high = append(high, row)
+			slices.SortFunc(high, byValue)
 		} else if high[N-1][1] < row[1] {
 			high[N-1] = row
 			slices.SortFunc(high, byValue)
@@ -26,7 +26,7 @@ func IntTopN(data [][2]int, N int) [][2]int {
 
 func IntMapTopN(data map[int]int, N int) [][2]int {
 	byValue := func(a, b [2]int) int {
-		return -cmp.Compare(a[1], b[1])
+		return b[1] - a[1]
 	}
 
 	high := make([][2]int, 0)
@@ -46,7 +46,7 @@ func IntMapTopN(data map[int]int, N int) [][2]int {
 
 func IntMapBottomN(data map[int]int, N int) [][2]int {
 	byValue := func(a, b [2]int) int {
-		return cmp.Compare(a[1], b[1])
+		return a[1] - b[1]
 	}
 
 	high := make([][2]int, 0)

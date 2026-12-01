@@ -1,0 +1,34 @@
+default:
+    @just --list
+
+setup day:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir="day$(printf %02d {{day}})"
+    if [ -e "$dir" ]; then echo "$dir already exists"; exit 1; fi
+    cp -r template "$dir"
+    touch "$dir/test.txt" "$dir/input.txt"
+    echo "Created $dir"
+
+run day file="input.txt":
+    cd day$(printf %02d {{day}}) && PYTHONPATH=.. python3 main.py {{file}}
+
+test day:
+    cd day$(printf %02d {{day}}) && PYTHONPATH=.. python3 -m unittest -v test_main
+
+std:
+    python3 -m unittest -v std.test_std
+
+all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    days=(day[0-9][0-9])
+    python3 -m compileall -q std "${days[@]}"
+    TIMEFORMAT='%3Rs'
+    time {
+        for d in "${days[@]}"; do
+            echo "== $d"
+            (cd "$d" && time PYTHONPATH=.. python3 main.py input.txt)
+        done
+        echo "== total"
+    }
