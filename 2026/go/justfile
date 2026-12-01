@@ -1,0 +1,17 @@
+setup day:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir="day$(printf %02d {{day}})"
+    if [ -e "$dir" ]; then echo "$dir already exists"; exit 1; fi
+    cp -r template "$dir"
+    touch "$dir/test.txt" "$dir/input.txt"
+    echo "Created $dir"
+
+run day file="input.txt":
+    cd day$(printf %02d {{day}}) && go run . {{file}}
+
+test day:
+    go test ./day$(printf %02d {{day}})
+
+std:
+    go test ./std
