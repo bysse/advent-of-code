@@ -1,0 +1,28 @@
+package main
+
+import (
+	"testing"
+
+	"aoc2026/std"
+)
+
+// Set to the example answers; 0 skips the test.
+const want1, want2 = 16, 32
+
+func TestPart1(t *testing.T) {
+	if want1 == 0 {
+		t.Skip("want1 not set")
+	}
+	if got := part1(std.Read("test.txt")); got != want1 {
+		t.Fatalf("got %d, want %d", got, want1)
+	}
+}
+
+func TestPart2(t *testing.T) {
+	if want2 == 0 {
+		t.Skip("want2 not set")
+	}
+	if got := part2(std.Read("test.txt")); got != want2 {
+		t.Fatalf("got %d, want %d", got, want2)
+	}
+}
