@@ -62,10 +62,9 @@ def part2(input):
     ps = set()
 
     for y, row in enumerate(lines(input)):
-        p_line = []
-        for x in parse_points(row):
+        p_line = parse_points(row)
+        for x in p_line:
             ps.add((x, y))
-            p_line.append(x)
         points.append(p_line)
 
     h = len(points)
