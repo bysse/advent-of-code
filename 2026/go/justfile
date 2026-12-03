@@ -16,6 +16,9 @@ run day file="input.txt":
 test day:
     go test ./day$(printf %02d {{day}})
 
+bench day:
+    go test -run='^$' -bench=. -benchmem ./day$(printf %02d {{day}})
+
 std:
     go test ./std
 

@@ -1,26 +1,25 @@
 package main
 
 import (
-	"fmt"
-	"os"
-
 	"aoc2026/std"
 )
 
-func part1(input string) int {
+// Input is the parsed puzzle input, shared by both parts. Parts must not mutate it.
+type Input = string
+
+func parse(input string) Input {
+	return input
+}
+
+// Parts may return int or string.
+func part1(in Input) int {
 	return 0
 }
 
-func part2(input string) int {
+func part2(in Input) int {
 	return 0
 }
 
 func main() {
-	path := "input.txt"
-	if len(os.Args) > 1 {
-		path = os.Args[1]
-	}
-	input := std.Read(path)
-	fmt.Println("Part 1:", part1(input))
-	fmt.Println("Part 2:", part2(input))
+	std.Run(parse, part1, part2)
 }

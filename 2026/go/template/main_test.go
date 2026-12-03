@@ -6,23 +6,11 @@ import (
 	"aoc2026/std"
 )
 
-// Set to the example answers; 0 skips the test.
+// Set to the example answers (int or string); 0 or "" skips the test.
 const want1, want2 = 0, 0
 
-func TestPart1(t *testing.T) {
-	if want1 == 0 {
-		t.Skip("want1 not set")
-	}
-	if got := part1(std.Read("test.txt")); got != want1 {
-		t.Fatalf("got %d, want %d", got, want1)
-	}
-}
+func TestPart1(t *testing.T) { std.Check(t, "test.txt", parse, part1, want1) }
 
-func TestPart2(t *testing.T) {
-	if want2 == 0 {
-		t.Skip("want2 not set")
-	}
-	if got := part2(std.Read("test.txt")); got != want2 {
-		t.Fatalf("got %d, want %d", got, want2)
-	}
-}
+func TestPart2(t *testing.T) { std.Check(t, "test.txt", parse, part2, want2) }
+
+func BenchmarkDay(b *testing.B) { std.Bench(b, "input.txt", parse, part1, part2) }

@@ -26,3 +26,18 @@ func TestPart2(t *testing.T) {
 		t.Fatalf("got %d, want %d", got, want2)
 	}
 }
+
+func BenchmarkDay(b *testing.B) {
+	in := std.Read("input.txt")
+
+	b.Run("part1", func(b *testing.B) {
+		for b.Loop() {
+			part1(in)
+		}
+	})
+	b.Run("part2", func(b *testing.B) {
+		for b.Loop() {
+			part2(in)
+		}
+	})
+}
