@@ -3,6 +3,8 @@ import re
 
 __all__ = ["read", "lines", "ints", "top_n", "map_top_n", "map_bottom_n"]
 
+color_to_num = {"r": 0, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5}
+
 
 def read(path):
     with open(path) as f:
