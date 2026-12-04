@@ -2,7 +2,6 @@ package main
 
 import (
 	"aoc2026/std"
-	"slices"
 	"strings"
 )
 
@@ -22,41 +21,37 @@ func part1(in Input) int {
 	return count
 }
 
-func searchOp(code []byte) int {
-	for i := 1; i < len(code); i++ {
-		if verifyCode(code, i) {
-			return i
-		}
-	}
-	return len(code)
-}
-
-func verifyCode(code []byte, size int) bool {
-	op := slices.Clone(code[:size])
-	i := size
-	j := 0
-
-	for i < len(code) {
-		if code[i] != op[j] {
-			if op[j] == '?' {
-				op[j] = code[i]
-			} else if code[i] != '?' {
-				return false
-			}
-		}
-		i++
-		j++
-		if j >= size {
-			j = 0
-		}
-	}
-
-	return true
-}
-
 func part2(in Input) int {
 	code := []byte(strings.ReplaceAll(in, "\n", ""))
 	return searchOp(code)
+}
+
+func searchOp(code []byte) int {
+	op := make([]byte, len(code))
+
+Outer:
+	for size := 1; size < len(code); size++ {
+		copy(op, code[:size])
+		i, j := size, 0
+
+		for i < len(code) {
+			if code[i] != op[j] {
+				if op[j] == '?' {
+					op[j] = code[i]
+				} else if code[i] != '?' {
+					continue Outer
+				}
+			}
+			i++
+			j++
+			if j >= size {
+				j = 0
+			}
+		}
+
+		return size
+	}
+	return len(code)
 }
 
 func main() {
