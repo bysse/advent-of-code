@@ -75,6 +75,12 @@ func part1(buttons Input) int {
 }
 
 func part2(buttons Input) int {
+	//return part2Old(buttons)
+	//return part2WithArrays(buttons)
+	return part2WithLookup(buttons)
+}
+
+func part2Old(buttons Input) int {
 	n1 := make(map[int]byte, 1000)
 	n2 := make(map[int]byte, 1000)
 	mm := [2]map[int]byte{n1, n2}
@@ -101,6 +107,85 @@ func part2(buttons Input) int {
 	}
 	sum := 0
 	for n := range mm[r] {
+		sum += n
+	}
+	return sum
+}
+
+func part2WithArrays(buttons Input) int {
+	var seen [2][10000]bool
+	n1, n2 := make([]int, 0, 10000), make([]int, 0, 10000)
+	n1 = append(n1, 0)
+	seen[0][0] = true
+
+	r := 0
+	for range 50 {
+		w := 1 - r
+		clear(seen[w][:])
+		n2 = n2[:0]
+		for _, number := range n1 {
+			for _, button := range buttons {
+				value := evaluate(number, button)
+				if value < 10000 && !seen[w][value] {
+					seen[w][value] = true
+					n2 = append(n2, value)
+				}
+			}
+		}
+
+		if seen[r] == seen[w] {
+			break
+		}
+
+		r = w
+		n1, n2 = n2, n1
+	}
+	sum := 0
+	for _, n := range n1 {
+		sum += n
+	}
+	return sum
+}
+
+func part2WithLookup(buttons Input) int {
+	var seen [2][10000]bool
+	n1, n2 := make([]int, 0, 10000), make([]int, 0, 10000)
+	n1 = append(n1, 0)
+	seen[0][0] = true
+
+	buttonCount := len(buttons)
+	mapper := make([]int32, 10000*buttonCount)
+	for v := range 10000 {
+		for b, button := range buttons {
+			mapper[v*buttonCount+b] = int32(evaluate(v, button))
+		}
+	}
+
+	r := 0
+	for range 50 {
+		w := 1 - r
+		clear(seen[w][:])
+		n2 = n2[:0]
+		for _, number := range n1 {
+			from := number * buttonCount
+			to := number*buttonCount + buttonCount
+			for _, value := range mapper[from:to] {
+				if value < 10000 && !seen[w][value] {
+					seen[w][value] = true
+					n2 = append(n2, int(value))
+				}
+			}
+		}
+
+		if seen[r] == seen[w] {
+			break
+		}
+
+		r = w
+		n1, n2 = n2, n1
+	}
+	sum := 0
+	for _, n := range n1 {
 		sum += n
 	}
 	return sum
