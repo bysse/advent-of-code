@@ -87,7 +87,6 @@ def part2(input):
 
     fixed = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
     target = 2026
-
     if len(net) < 10:
         fixed = {1: (11, 20), 2: (10, 22), 3:(12, 20)}
         target = 7
