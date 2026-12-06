@@ -83,13 +83,15 @@ def normalize(p):
 
 
 def part2(input):
-    # fixed = {1: (11, 20), 2: (10, 22), 3:(12, 20)}
-    # target = 7
+    net = parse(input)
 
     fixed = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
     target = 2026
 
-    net = parse(input)
+    if len(net) < 10:
+        fixed = {1: (11, 20), 2: (10, 22), 3:(12, 20)}
+        target = 7
+
     field = {}
     start_pos = (0, 0)
     start_node = find_corner(net)
