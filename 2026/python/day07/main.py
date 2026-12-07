@@ -1,5 +1,4 @@
 import collections
-import math
 import sys
 
 import numpy as np
@@ -35,6 +34,24 @@ def parse(input):
     return ops
 
 
+def parse2(input):
+    ops = []
+    for line in input.splitlines():
+        part = line.split(" ")
+        node = part[0]
+        if part[3] == "from":
+            dx, dy = coord(part[2])
+            other = part[4]
+            ops.append((node, OP_REL, [other], dx, dy))
+        elif part[2] == "between":
+            ops.append((node, OP_MID, [part[3], part[5]]))
+        elif part[2] == "at":
+            dx, dy = coord(part[3])
+            ops.append((node, OP_SET, [], dx, dy))
+        else:
+            raise Exception("unknown op", part)
+    return ops
+
 def search(node, nodes, known):
     if node in known:
         return known[node]
@@ -69,25 +86,6 @@ def part1(input):
 
     p = search('SHOVEL', nodes, known)
     return f"{p[0]},{p[1]}"
-
-
-def parse2(input):
-    ops = []
-    for line in input.splitlines():
-        part = line.split(" ")
-        node = part[0]
-        if part[3] == "from":
-            dx, dy = coord(part[2])
-            other = part[4]
-            ops.append((node, OP_REL, [other], dx, dy))
-        elif part[2] == "between":
-            ops.append((node, OP_MID, [part[3], part[5]]))
-        elif part[2] == "at":
-            dx, dy = coord(part[3])
-            ops.append((node, OP_SET, [], dx, dy))
-        else:
-            raise Exception("unknown op", part)
-    return ops
 
 
 def build_graph(rules):
@@ -126,6 +124,8 @@ def part2(input):
             if dep in used_nodes:
                 used_rules.append(rule)
                 break
+
+    used_rules = rules
 
     id_map = {}
     for rule in used_rules:
