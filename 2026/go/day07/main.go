@@ -105,6 +105,7 @@ func search(node string, rules map[string]Rule, known map[string]std.Point) std.
 }
 
 func part2(rules Input) string {
+	// solve as much simple equations as we can before
 	known := make(map[string]std.Point, len(rules))
 	for {
 		fixed := 0
@@ -159,6 +160,7 @@ func part2(rules Input) string {
 		return fmt.Sprintf("%d,%d", p.X, p.Y)
 	}
 
+	// map all nodes to columns
 	colMap := make(map[string]int, len(rules))
 	for _, rule := range rules {
 		for _, node := range rule.Ids {
@@ -173,6 +175,7 @@ func part2(rules Input) string {
 
 	cols := len(colMap)
 
+	// build up the matrix, skip rules with no unknown variables
 	var mData, bxData, byData []float64
 	for _, rule := range rules {
 		var factor []float64
@@ -204,14 +207,13 @@ func part2(rules Input) string {
 		}
 
 		if skip {
-			// no variables
+			// no unknowns
 			continue
 		}
 
 		mData = append(mData, row...)
 		bxData = append(bxData, bx)
 		byData = append(byData, by)
-
 	}
 
 	rows := len(bxData)
