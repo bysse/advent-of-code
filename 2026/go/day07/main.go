@@ -99,15 +99,72 @@ func search(node string, rules map[string]Rule, known map[string]std.Point) std.
 		np := std.Point{X: (p0.X + p1.X) >> 1, Y: (p0.Y + p1.Y) >> 1}
 		known[node] = np
 		return np
+	default:
+		panic("unhandled operation")
 	}
-
-	panic("unhandled operation")
 }
 
 func part2(rules Input) string {
+	known := make(map[string]std.Point, len(rules))
+	for {
+		fixed := 0
+		for _, rule := range rules {
+			switch rule.Op {
+			case OpSet:
+				if _, ok := known[rule.Ids[0]]; !ok {
+					fixed++
+					known[rule.Ids[0]] = rule.Pos
+				}
+				break
+			case OpRel:
+				p0, ok0 := known[rule.Ids[0]]
+				p1, ok1 := known[rule.Ids[1]]
+
+				if !ok0 && ok1 {
+					known[rule.Ids[0]] = std.Point{X: rule.Pos.X + p1.X, Y: rule.Pos.Y + p1.Y}
+					fixed++
+				}
+				if ok0 && !ok1 {
+					known[rule.Ids[1]] = std.Point{X: p0.X - rule.Pos.X, Y: p0.Y - rule.Pos.Y}
+					fixed++
+				}
+			case OpMid:
+				p0, ok0 := known[rule.Ids[0]]
+				p1, ok1 := known[rule.Ids[1]]
+				p2, ok2 := known[rule.Ids[2]]
+
+				if !ok0 && ok1 && ok2 {
+					known[rule.Ids[0]] = std.Point{X: (p1.X + p2.X) >> 1, Y: (p1.Y + p2.Y) >> 1}
+					fixed++
+				}
+				if ok0 && !ok1 && ok2 {
+					// (a+b)/2 = c => 2*c-b
+					known[rule.Ids[1]] = std.Point{X: 2*p0.X - p2.X, Y: 2*p0.Y - p2.Y}
+					fixed++
+				}
+				if ok0 && ok1 && !ok2 {
+					// (a+b)/2 = c => 2*c-b
+					known[rule.Ids[2]] = std.Point{X: 2*p0.X - p1.X, Y: 2*p0.Y - p1.Y}
+					fixed++
+				}
+			}
+		}
+		if fixed == 0 {
+			break
+		}
+	}
+
+	if p, ok := known["X"]; ok {
+		// worth trying :)
+		return fmt.Sprintf("%d,%d", p.X, p.Y)
+	}
+
 	colMap := make(map[string]int, len(rules))
 	for _, rule := range rules {
 		for _, node := range rule.Ids {
+			if _, ok := known[node]; ok {
+				continue
+			}
 			if _, ok := colMap[node]; !ok {
 				colMap[node] = len(colMap)
 			}
@@ -115,40 +172,49 @@ func part2(rules Input) string {
 	}
 
 	cols := len(colMap)
-	rows := len(rules)
 
-	mData := make([]float64, rows*cols)
-	bxData := make([]float64, rows)
-	byData := make([]float64, rows)
-
-	row := 0
+	var mData, bxData, byData []float64
 	for _, rule := range rules {
-		col := colMap[rule.Ids[0]]
-		dep := rule.Ids[1:]
+		var factor []float64
+		var bx, by float64
 
 		switch rule.Op {
 		case OpSet:
-			mData[row*cols+col] = 1
-			bxData[row] = float64(rule.Pos.X)
-			byData[row] = float64(rule.Pos.Y)
-			break
+			factor = []float64{1}
+			bx, by = float64(rule.Pos.X), float64(rule.Pos.Y)
 		case OpRel:
 			// A - B = delta
-			mData[row*cols+col] = 1
-			mData[row*cols+colMap[dep[0]]] = -1
-			bxData[row] = float64(rule.Pos.X)
-			byData[row] = float64(rule.Pos.Y)
-			break
+			factor = []float64{1, -1}
+			bx, by = float64(rule.Pos.X), float64(rule.Pos.Y)
 		case OpMid:
-			// A - (0.5*B + 0.5*C) = 0
-			// 2*A - B - C = 0
-			mData[row*cols+col] = 2
-			mData[row*cols+colMap[dep[0]]] = -1
-			mData[row*cols+colMap[dep[1]]] = -1
-			break
+			// 2A - B - C = 0
+			factor = []float64{2, -1, -1}
 		}
-		row++
+
+		row := make([]float64, cols)
+		skip := true
+		for i, node := range rule.Ids {
+			if p, ok := known[node]; ok {
+				bx -= factor[i] * float64(p.X)
+				by -= factor[i] * float64(p.Y)
+			} else {
+				row[colMap[node]] += factor[i]
+				skip = false
+			}
+		}
+
+		if skip {
+			// no variables
+			continue
+		}
+
+		mData = append(mData, row...)
+		bxData = append(bxData, bx)
+		byData = append(byData, by)
+
 	}
+
+	rows := len(bxData)
 
 	M := mat.NewDense(rows, cols, mData)
 	bx := mat.NewVecDense(rows, bxData)
