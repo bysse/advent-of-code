@@ -3,8 +3,11 @@ package main
 import (
 	"aoc2026/std"
 	"fmt"
-	"maps"
+	"log"
+	"math"
 	"strings"
+
+	"gonum.org/v1/gonum/mat"
 )
 
 type Operation int
@@ -22,7 +25,7 @@ type Rule struct {
 }
 
 // Input is the parsed puzzle input, shared by both parts. Parts must not mutate it.
-type Input = map[string]Rule
+type Input = []Rule
 
 func parseCoord(s string) std.Point {
 	p := strings.Split(s, ",")
@@ -33,7 +36,7 @@ func parseCoord(s string) std.Point {
 
 func parse(input string) Input {
 	lines := strings.Split(input, "\n")
-	rules := make(map[string]Rule, len(lines)+1)
+	rules := make([]Rule, 0, len(lines))
 
 	for _, line := range lines {
 		part := strings.Split(line, " ")
@@ -41,12 +44,12 @@ func parse(input string) Input {
 		if part[3] == "from" {
 			pos := parseCoord(part[2])
 			a := part[4]
-			rules[node] = Rule{[]string{node, a}, OpRel, pos}
+			rules = append(rules, Rule{[]string{node, a}, OpRel, pos})
 		} else if part[2] == "between" {
-			rules[node] = Rule{[]string{node, part[3], part[5]}, OpMid, std.Point{}}
+			rules = append(rules, Rule{[]string{node, part[3], part[5]}, OpMid, std.Point{}})
 		} else if part[2] == "at" {
 			pos := parseCoord(part[3])
-			rules[node] = Rule{[]string{node}, OpSet, pos}
+			rules = append(rules, Rule{[]string{node}, OpSet, pos})
 		} else {
 			panic("unhandled operation")
 		}
@@ -57,14 +60,14 @@ func parse(input string) Input {
 
 // Parts may return int or string.
 func part1(rulesIn Input) string {
-	rules := maps.Clone(rulesIn)
+	rules := make(map[string]Rule, len(rulesIn))
 	known := make(map[string]std.Point, len(rules))
 
-	for node := range maps.Keys(rules) {
-		rule := rules[node]
+	for _, rule := range rulesIn {
 		if rule.Op == OpSet {
-			known[node] = rule.Pos
-			delete(rules, node)
+			known[rule.Ids[0]] = rule.Pos
+		} else {
+			rules[rule.Ids[0]] = rule
 		}
 	}
 
@@ -101,8 +104,71 @@ func search(node string, rules map[string]Rule, known map[string]std.Point) std.
 	panic("unhandled operation")
 }
 
-func part2(in Input) int {
-	return 0
+func part2(rules Input) string {
+	colMap := make(map[string]int, len(rules))
+	for _, rule := range rules {
+		for _, node := range rule.Ids {
+			if _, ok := colMap[node]; !ok {
+				colMap[node] = len(colMap)
+			}
+		}
+	}
+
+	cols := len(colMap)
+	rows := len(rules)
+
+	mData := make([]float64, rows*cols)
+	bxData := make([]float64, rows)
+	byData := make([]float64, rows)
+
+	row := 0
+	for _, rule := range rules {
+		col := colMap[rule.Ids[0]]
+		dep := rule.Ids[1:]
+
+		switch rule.Op {
+		case OpSet:
+			mData[row*cols+col] = 1
+			bxData[row] = float64(rule.Pos.X)
+			byData[row] = float64(rule.Pos.Y)
+			break
+		case OpRel:
+			// A - B = delta
+			mData[row*cols+col] = 1
+			mData[row*cols+colMap[dep[0]]] = -1
+			bxData[row] = float64(rule.Pos.X)
+			byData[row] = float64(rule.Pos.Y)
+			break
+		case OpMid:
+			// A - (0.5*B + 0.5*C) = 0
+			// 2*A - B - C = 0
+			mData[row*cols+col] = 2
+			mData[row*cols+colMap[dep[0]]] = -1
+			mData[row*cols+colMap[dep[1]]] = -1
+			break
+		}
+		row++
+	}
+
+	M := mat.NewDense(rows, cols, mData)
+	bx := mat.NewVecDense(rows, bxData)
+	by := mat.NewVecDense(rows, byData)
+
+	var solX, solY mat.Dense
+
+	if err := solX.Solve(M, bx); err != nil {
+		log.Fatalf("failed to solve for x: %v", err)
+	}
+
+	if err := solY.Solve(M, by); err != nil {
+		log.Fatalf("failed to solve for y: %v", err)
+	}
+
+	index := colMap["X"]
+	x := int(math.Round(solX.At(index, 0)))
+	y := int(math.Round(solY.At(index, 0)))
+
+	return fmt.Sprintf("%d,%d", x, y)
 }
 
 func main() {
