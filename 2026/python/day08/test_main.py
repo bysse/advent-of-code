@@ -4,7 +4,7 @@ from std import read
 from main import part1, part2
 
 # Set to the example answers; 0 skips the test.
-WANT1, WANT2 = 0, 0
+WANT1, WANT2 = "dceacbed", "edebcaac"
 
 
 class TestMain(unittest.TestCase):

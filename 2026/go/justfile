@@ -8,6 +8,27 @@ setup day:
     if [ -e "$dir" ]; then echo "$dir already exists"; exit 1; fi
     cp -r template "$dir"
     touch "$dir/test.txt" "$dir/input.txt"
+    rc=../.idea/runConfigurations
+    mkdir -p "$rc"
+    # IntelliJ names the file after the config, with non-alphanumerics as "_".
+    for variant in "" test; do
+        name="Go Day$(printf %02d {{day}})${variant:+ ($variant)}"
+        file="$rc/${name//[^A-Za-z0-9]/_}.xml"
+        [ -e "$file" ] && continue
+        cat > "$file" <<EOF
+    <component name="ProjectRunConfigurationManager">
+      <configuration default="false" name="$name" type="GoApplicationRunConfiguration" factoryName="Go Application">
+        <module name="2026" />
+        <working_directory value="\$PROJECT_DIR\$/go/$dir" />
+        <parameters value="${variant:+test.txt}" />
+        <kind value="PACKAGE" />
+        <package value="aoc2026/$dir" />
+        <directory value="\$PROJECT_DIR\$" />
+        <method v="2" />
+      </configuration>
+    </component>
+    EOF
+    done
     echo "Created $dir"
 
 run day file="input.txt":

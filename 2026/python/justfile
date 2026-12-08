@@ -8,6 +8,34 @@ setup day:
     if [ -e "$dir" ]; then echo "$dir already exists"; exit 1; fi
     cp -r template "$dir"
     touch "$dir/test.txt" "$dir/input.txt"
+    rc=../.idea/runConfigurations
+    mkdir -p "$rc"
+    # IntelliJ names the file after the config, with non-alphanumerics as "_".
+    for variant in "" test; do
+        name="Day$(printf %02d {{day}})${variant:+ ($variant)}"
+        file="$rc/${name//[^A-Za-z0-9]/_}.xml"
+        [ -e "$file" ] && continue
+        cat > "$file" <<EOF
+    <component name="ProjectRunConfigurationManager">
+      <configuration default="false" name="$name" type="PythonConfigurationType" factoryName="Python">
+        <module name="2026" />
+        <option name="PARENT_ENVS" value="true" />
+        <envs>
+          <env name="PYTHONUNBUFFERED" value="1" />
+        </envs>
+        <option name="SDK_HOME" value="" />
+        <option name="WORKING_DIRECTORY" value="\$PROJECT_DIR\$/python/$dir" />
+        <option name="IS_MODULE_SDK" value="true" />
+        <option name="ADD_CONTENT_ROOTS" value="true" />
+        <option name="ADD_SOURCE_ROOTS" value="true" />
+        <option name="SCRIPT_NAME" value="\$PROJECT_DIR\$/python/$dir/main.py" />
+        <option name="PARAMETERS" value="${variant:+test.txt}" />
+        <option name="MODULE_MODE" value="false" />
+        <method v="2" />
+      </configuration>
+    </component>
+    EOF
+    done
     echo "Created $dir"
 
 run day file="input.txt":
