@@ -31,17 +31,6 @@ def forward(seed, p_start, p_length):
     return seed[p_start - 1:p_start + p_length - 1]
 
 
-def forward_all(seed, p_start, p_length):
-    n = 1
-    while len(seed) < p_start + p_length and n < 100:
-        i0 = n - 1
-        i1 = n - 1 + n
-        add = seed[i0:i1][::-1]
-        n += 1
-        seed += add
-    return seed
-
-
 def find_chunk(offset, index):
     index -= offset
     if index < 0:
@@ -63,7 +52,6 @@ def trace_index(offset, index):
         iter0 = find_chunk(offset, index)
         iter1 = iter0 + 1
 
-        seq0 = offset + tri(iter0)
         seq1 = offset + tri(iter1)
         delta = seq1 - (index - 1)
 
