@@ -21,8 +21,7 @@ def score(field):
 
     return cost
 
-
-def part1(input):
+def solve(input):
     field = [list(row) for row in input.splitlines()]
     w, h = len(field[0]), len(field)
 
@@ -42,7 +41,7 @@ def part1(input):
         on |= fn
         return on, fn
 
-    for iter in range(1000000):
+    while True:
         placed = 0
         for y in range(h):
             for x in range(w):
@@ -60,10 +59,11 @@ def part1(input):
             print("DONE")
             break
 
-    # print("\n".join([str(x) for x in field]))
-    print("8055225925")
-    return score(field)
+    return field
 
+def part1(input):
+    field = solve(input)
+    return score(field)
 
 def part2(input):
     return 0
