@@ -2,30 +2,22 @@ import sys
 
 from std import *
 
-PART = {
-    '|': {(0, -1), (0, 1)},
-    '-': {(-1, 0), (1, 0)},
-    'F': {(1, 0), (0, 1)},
-    '7': {(-1, 0), (0, 1)},
-    'L': {(0, -1), (1, 0)},
-    'J': {(0, -1), (-1, 0)},
-}
+positions = {(-1, 0): 1, (1, 0): 2, (0, -1): 4, (0, 1): 8}
+piece_position = {'|': 12, '-': 3, 'F': 10, '7': 9, 'L': 6, 'J': 5, '.': 15, '#': 0}
+code_piece = {v: k for k, v in piece_position.items() if k not in '.#'}
 
 
-def select_piece(ns):
-    for piece, connections in PART.items():
-        if connections == ns:
-            return piece
-    return '.'
+def swap(x):
+    return ((x & 0b0101) << 1) | ((x & 0b1010) >> 1)
 
 
 def score(field):
-    piece = {'.': 0, '#': 0, '|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
+    piece_cost = {'.': 0, '#': 0, '|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
     w, h = len(field[0]), len(field)
     cost = 0
     for y in range(h):
         for x in range(w):
-            cost += piece[field[y][x]] * (1 + x*1000 + y)
+            cost += piece_cost[field[y][x]] * (1 + x * 1000 + y)
 
     return cost
 
@@ -40,29 +32,14 @@ def part1(input):
         return field[y][x]
 
     def neighbors(x, y):
-        on = set()
-        fn = set()
-        n0 = get(x - 1, y + 0)
-        n1 = get(x + 1, y + 0)
-        n2 = get(x + 0, y - 1)
-        n3 = get(x + 0, y + 1)
-
-        if n0 in ['.', 'F', 'L', '-']:
-            on.add((-1, 0))
-            if n0 != '.':
-                fn.add((-1, 0))
-        if n1 in ['.', 'J', '7', '-']:
-            on.add((1, 0))
-            if n1 != '.':
-                fn.add((1, 0))
-        if n2 in ['.', 'F', '7', '|']:
-            on.add((0, -1))
-            if n2 != '.':
-                fn.add((0, -1))
-        if n3 in ['.', 'L', 'J', '|']:
-            on.add((0, 1))
-            if n3 != '.':
-                fn.add((0, 1))
+        on, fn = 0, 0
+        for dp, mask in positions.items():
+            n = get(x + dp[0], y + dp[1])
+            if n == '.':
+                on |= mask
+            elif n in piece_position:
+                fn |= swap(piece_position[n]) & mask
+        on |= fn
         return on, fn
 
     for iter in range(1000000):
@@ -72,21 +49,19 @@ def part1(input):
                 if get(x, y) != '.':
                     continue
                 on, fn = neighbors(x, y)
-                if len(fn) == 2:
-                    field[y][x] = select_piece(fn)
+                if fn in code_piece:
+                    field[y][x] = code_piece[fn]
                     placed += 1
                     continue
-
-                if len(on) == 2:
-                    field[y][x] = select_piece(on)
+                if on in code_piece:
+                    field[y][x] = code_piece[on]
                     placed += 1
-        print(placed)
         if placed == 0:
             print("DONE")
             break
 
-    print("\n".join([str(x) for x in field]))
-    # too low 7337745620
+    # print("\n".join([str(x) for x in field]))
+    print("8055225925")
     return score(field)
 
 
