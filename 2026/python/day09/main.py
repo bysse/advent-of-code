@@ -21,6 +21,7 @@ def score(field):
 
     return cost
 
+
 def solve(input):
     field = [list(row) for row in input.splitlines()]
     w, h = len(field[0]), len(field)
@@ -61,11 +62,65 @@ def solve(input):
 
     return field
 
+def valid_exits(piece_mask):
+    exits = []
+    for dp, mask in positions.items():
+        if mask & piece_mask != 0:
+            exits.append(dp)
+    return exits
+
+
 def part1(input):
     field = solve(input)
     return score(field)
 
+
 def part2(input):
+    field = solve(input)
+    w, h = len(field[0]), len(field)
+    target = w * h
+
+    def get(x, y):
+        if x < 0 or x >= w or y < 0 or y >= h:
+            return '#'
+        return field[y][x]
+
+    def valid_pieces(constraint):
+        valid = []
+        for mask, piece in code_piece.items():
+            if mask & constraint == 0:
+                # does not fit the single constraint
+                continue
+            valid.append(piece)
+        return valid
+
+    visited = set()
+    explore = (0,0)
+    direction = 15
+
+    for _ in range(4):
+        print(explore)
+        if explore in visited:
+            break
+
+        n = get(explore[0], explore[1])
+        visited.add(explore)
+
+        if n != '.':
+            # just follow the piece
+            for dp in valid_exits(piece_position[n]):
+                np = (explore[0] + dp[0], explore[1] + dp[1])
+                if np not in visited:
+                    explore = np
+                    direction = positions[dp]
+                    break
+        else:
+            pieces = valid_pieces(swap(direction))
+            # TODO: validate the pieces
+            print(mask)
+
+
+
     return 0
 
 
