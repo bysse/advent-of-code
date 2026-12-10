@@ -59,12 +59,12 @@ def djikstra2(starts, distance, field):
 
     # cost, moves, pos
     queue = [(0, 0, tuple(starts))]
-    visited = {}
+    visited = {tuple(starts): 0}
     while queue:
         cost, moves, positions = heapq.heappop(queue)
-        if positions in visited:
+        moves = -moves
+        if visited[positions] < moves:
             continue
-        visited[positions] = cost
 
         if at_goal(positions):
             return moves
@@ -87,7 +87,12 @@ def djikstra2(starts, distance, field):
             if not move:
                 continue
 
-            heapq.heappush(queue, (moves + 1 + n_cost, moves + 1, tuple(n_pos)))
+            n_pos = tuple(n_pos)
+            n_moves = moves + 1
+            if visited.get(n_pos, 100000) <= n_moves:
+                continue
+            visited[n_pos] = n_moves
+            heapq.heappush(queue, (n_moves + n_cost, -n_moves, n_pos))
     return -1
 
 
