@@ -8,11 +8,25 @@ setup day:
     if [ -e "$dir" ]; then echo "$dir already exists"; exit 1; fi
     cp -r template "$dir"
     touch "$dir/test.txt" "$dir/input.txt"
+    just runconfigs {{day}}
+    echo "Created $dir"
+
+# Write IntelliJ run configurations for the given days (default: every existing day).
+runconfigs *days:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    days=({{days}})
+    if [ ${#days[@]} -eq 0 ]; then
+        for d in day[0-9][0-9]; do days+=("${d#day}"); done
+    fi
     rc=../.idea/runConfigurations
     mkdir -p "$rc"
     # IntelliJ names the file after the config, with non-alphanumerics as "_".
+    for day in "${days[@]}"; do
+    day=$((10#$day))
+    dir="day$(printf %02d "$day")"
     for variant in "" test; do
-        name="Day$(printf %02d {{day}})${variant:+ ($variant)}"
+        name="Day$(printf %02d "$day")${variant:+ ($variant)}"
         file="$rc/${name//[^A-Za-z0-9]/_}.xml"
         [ -e "$file" ] && continue
         cat > "$file" <<EOF
@@ -36,7 +50,8 @@ setup day:
     </component>
     EOF
     done
-    echo "Created $dir"
+    echo "Run configurations for $dir"
+    done
 
 run day file="input.txt":
     cd day$(printf %02d {{day}}) && PYTHONPATH=.. python3 main.py {{file}}

@@ -6,19 +6,17 @@ from std import *
 neighbours = [(-1, 0), (1, 0), (0, 1), (0,-1)]
 
 def djikstra(start, field):
-    # cost, pos
+    # cost, pos, block
     queue = [(0, start, "@")]
     visited = {}
     while queue:
         cost, pos, block = heapq.heappop(queue)
         if pos in visited:
-            if visited[pos] > cost:
-                visited[pos] = cost
-        else:
-            visited[pos] = cost
+            continue
+        visited[pos] = cost
 
         if block == "S":
-            return visited[pos]
+            return cost
 
         for pd in neighbours:
             np = (pos[0] + pd[0], pos[1] + pd[1])
@@ -27,7 +25,6 @@ def djikstra(start, field):
                 continue
             nc = cost + 1
             heapq.heappush(queue, (nc, np, ch))
-
     return -1
 
 
@@ -35,8 +32,7 @@ def part1(input):
     regions = input.split("\n\n")
 
     prod = 1
-    for r, region in enumerate(regions):
-        print("Region", region)
+    for region in regions:
         field = region.splitlines()
         robots = []
         for y, line in enumerate(field):
@@ -44,18 +40,92 @@ def part1(input):
                 if ch == '@':
                     robots.append((x,y))
 
-        sum = 1
+        sum = 0
         for robot in robots:
-            print(robot)
             cost = djikstra(robot, field)
             sum += cost
-        prod += r * sum
+        prod *= sum
 
     return prod
 
 
+def djikstra2(starts, distance, field):
+    def at_goal(positions):
+        for p in positions:
+            if field[p[1]][p[0]] != "S":
+                return False
+        return True
+
+    # cost, moves, pos
+    queue = [(0, 0, tuple(starts))]
+    visited = {}
+    while queue:
+        cost, moves, positions = heapq.heappop(queue)
+        if positions in visited:
+            continue
+        visited[positions] = cost
+
+        if at_goal(positions):
+            return moves
+
+        for pd in neighbours:
+            n_pos = []
+            move = False
+            n_cost = 0
+            for pos in positions:
+                np = (pos[0] + pd[0], pos[1] + pd[1])
+                ch = field[np[1]][np[0]]
+                if ch == "#":
+                    n_cost = max(n_cost, distance[pos])
+                    n_pos.append(pos)
+                    continue
+                move = True
+                n_pos.append(np)
+                n_cost = max(n_cost, distance[np])
+
+            if not move:
+                continue
+
+            heapq.heappush(queue, (moves + 1 + n_cost, moves + 1, tuple(n_pos)))
+    return -1
+
+
+def find_distance(shelters, field):
+    dist = {}
+    for s in shelters:
+        queue = [(s, 0)]
+        dist[s] = 0
+        while queue:
+            pos, cost = queue.pop(0)
+            dist[pos] = cost
+            for dx, dy in neighbours:
+                np = pos[0]+dx, pos[1]+dy
+                if np in dist:
+                    continue
+                dist[np] = cost + 1
+                if field[np[1]][np[0]] in ['.', '@']:
+                    queue.append((np, cost+1))
+    return dist
+
 def part2(input):
-    return 0
+    regions = input.split("\n\n")
+
+    prod = 1
+    for region in regions:
+        field = region.splitlines()
+        robots = []
+        shelters = []
+        for y, line in enumerate(field):
+            for x, ch in enumerate(line):
+                if ch == '@':
+                    robots.append((x,y))
+                if ch == 'S':
+                    shelters.append((x,y))
+
+        distance = find_distance(shelters, field)
+        prod *= djikstra2(robots, distance, field)
+
+    return prod
 
 
 if __name__ == "__main__":
