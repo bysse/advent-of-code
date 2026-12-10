@@ -3,7 +3,8 @@ import sys
 
 from std import *
 
-neighbours = [(-1, 0), (1, 0), (0, 1), (0,-1)]
+neighbours = [(-1, 0), (1, 0), (0, 1), (0, -1)]
+
 
 def djikstra(start, field):
     # cost, pos, block
@@ -38,7 +39,7 @@ def part1(input):
         for y, line in enumerate(field):
             for x, ch in enumerate(line):
                 if ch == '@':
-                    robots.append((x,y))
+                    robots.append((x, y))
 
         sum = 0
         for robot in robots:
@@ -99,13 +100,14 @@ def find_distance(shelters, field):
             pos, cost = queue.pop(0)
             dist[pos] = cost
             for dx, dy in neighbours:
-                np = pos[0]+dx, pos[1]+dy
-                if np in dist:
-                    continue
-                dist[np] = cost + 1
+                np = pos[0] + dx, pos[1] + dy
                 if field[np[1]][np[0]] in ['.', '@']:
-                    queue.append((np, cost+1))
+                    if np in dist:
+                        continue
+                    dist[np] = cost + 1
+                    queue.append((np, cost + 1))
     return dist
+
 
 def part2(input):
     regions = input.split("\n\n")
@@ -118,9 +120,9 @@ def part2(input):
         for y, line in enumerate(field):
             for x, ch in enumerate(line):
                 if ch == '@':
-                    robots.append((x,y))
+                    robots.append((x, y))
                 if ch == 'S':
-                    shelters.append((x,y))
+                    shelters.append((x, y))
 
         distance = find_distance(shelters, field)
         prod *= djikstra2(robots, distance, field)
