@@ -2,9 +2,10 @@ import sys
 
 from std import *
 
-positions = {(-1, 0): 1, (1, 0): 2, (0, -1): 4, (0, 1): 8}
-piece_position = {'|': 12, '-': 3, 'F': 10, '7': 9, 'L': 6, 'J': 5, '.': 15, '#': 0}
-code_piece = {v: k for k, v in piece_position.items() if k not in '.#'}
+delta_to_mask = {(-1, 0): 1, (1, 0): 2, (0, -1): 4, (0, 1): 8}
+mask_to_delta = {v: k for k,v in delta_to_mask.items()}
+piece_to_mask = {'|': 12, '-': 3, 'F': 10, '7': 9, 'L': 6, 'J': 5, '.': 15, '#': 0}
+mask_to_piece = {v: k for k, v in piece_to_mask.items() if k not in '.#'}
 
 
 def swap(x):
@@ -33,12 +34,12 @@ def solve(input):
 
     def neighbors(x, y):
         on, fn = 0, 0
-        for dp, mask in positions.items():
+        for dp, mask in delta_to_mask.items():
             n = get(x + dp[0], y + dp[1])
             if n == '.':
                 on |= mask
-            elif n in piece_position:
-                fn |= swap(piece_position[n]) & mask
+            elif n in piece_to_mask:
+                fn |= swap(piece_to_mask[n]) & mask
         on |= fn
         return on, fn
 
@@ -49,12 +50,12 @@ def solve(input):
                 if get(x, y) != '.':
                     continue
                 on, fn = neighbors(x, y)
-                if fn in code_piece:
-                    field[y][x] = code_piece[fn]
+                if fn in mask_to_piece:
+                    field[y][x] = mask_to_piece[fn]
                     placed += 1
                     continue
-                if on in code_piece:
-                    field[y][x] = code_piece[on]
+                if on in mask_to_piece:
+                    field[y][x] = mask_to_piece[on]
                     placed += 1
         if placed == 0:
             print("DONE")
@@ -64,7 +65,7 @@ def solve(input):
 
 def valid_exits(piece_mask):
     exits = []
-    for dp, mask in positions.items():
+    for dp, mask in delta_to_mask.items():
         if mask & piece_mask != 0:
             exits.append(dp)
     return exits
@@ -73,6 +74,16 @@ def valid_exits(piece_mask):
 def part1(input):
     field = solve(input)
     return score(field)
+
+
+def valid_pieces(constraint):
+    valid = []
+    for mask, piece in mask_to_piece.items():
+        if mask & constraint == 0:
+            # does not fit the single constraint
+            continue
+        valid.append(piece)
+    return valid
 
 
 def part2(input):
@@ -85,40 +96,73 @@ def part2(input):
             return '#'
         return field[y][x]
 
-    def valid_pieces(constraint):
+    def neighbors(x, y):
+        fn = 0
+        for dp, mask in delta_to_mask.items():
+            n = get(x + dp[0], y + dp[1])
+            if n != '.' and n in piece_to_mask:
+                fn |= swap(piece_to_mask[n]) & mask
+        return fn
+
+    def find_valid_pieces(entry_dir, pos, fm):
         valid = []
-        for mask, piece in code_piece.items():
-            if mask & constraint == 0:
-                # does not fit the single constraint
+        for p in valid_pieces(entry_dir):
+            exit_bit = piece_to_mask[p] & ~entry_dir
+            if fm & ~exit_bit != 0:
                 continue
-            valid.append(piece)
+            dp = mask_to_delta[exit_bit]
+            np = (pos[0] + dp[0], pos[1] + dp[1])
+            if piece_to_mask[get(*np)] & swap(exit_bit) == 0:
+                continue
+            valid.append(p)
         return valid
 
+    def restore(item):
+        field[item[0][1]][item[0][0]] = item[1]
+        visited.remove(item[0])
+
     visited = set()
-    explore = (0,0)
-    direction = 15
+    stack = [
+        # pos, original, entry, alternatives
+        [(0,0), field[0][0], 15, []]
+    ]
 
     for _ in range(4):
-        print(explore)
-        if explore in visited:
-            break
+        item = stack[-1]
+        pos, original, entry, alt = item
 
-        n = get(explore[0], explore[1])
-        visited.add(explore)
+        if alt:
+            # we have alternatives to try
+            item[3] = alt[1:]
+            piece = alt[0]
+
+            # TODO: place and move
+            pass
+
+        if pos in visited:
+            if len(stack) == target:
+                break
+            restore(item)
+            continue
+
+        n = get(*pos)
+        visited.add(pos)
 
         if n != '.':
             # just follow the piece
-            for dp in valid_exits(piece_position[n]):
-                np = (explore[0] + dp[0], explore[1] + dp[1])
+            for dp in valid_exits(piece_to_mask[n]):
+                np = (pos[0] + dp[0], pos[1] + dp[1])
                 if np not in visited:
-                    explore = np
-                    direction = positions[dp]
+                    stack.append(
+                        (np, n, delta_to_mask[dp], [])
+                    )
                     break
         else:
-            pieces = valid_pieces(swap(direction))
-            # TODO: validate the pieces
-            print(mask)
+            fm = neighbors(*pos) & ~entry
+            valid = find_valid_pieces(entry, pos, fm)
 
+
+            print(valid)
 
 
     return 0
