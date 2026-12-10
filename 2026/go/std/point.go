@@ -10,6 +10,10 @@ type FPoint struct {
 	X, Y float64
 }
 
+func NewPoint(x, y int) Point {
+	return Point{X: x, Y: y}
+}
+
 func (p *Point) Add(x, y int) Point {
 	p.X += x
 	p.Y += y
